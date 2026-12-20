@@ -14,13 +14,13 @@ RUN export DEBIAN_FRONTEND=noninteractive \
     && apt-get install -y --no-install-recommends postgresql-15 \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-ENV NODE_ENV=production DEMO_MODE=1 HOST=0.0.0.0 PORT=7860 \
+ENV NODE_ENV=production DEMO_MODE=1 HOST=0.0.0.0 \
     PATH="/usr/lib/postgresql/15/bin:${PATH}"
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY drizzle ./drizzle
-COPY --chmod=755 deploy/huggingface/entrypoint.sh /usr/local/bin/tickets-demo
+COPY --chmod=755 deploy/demo/entrypoint.sh /usr/local/bin/tickets-demo
 USER node
 EXPOSE 7860
 ENTRYPOINT ["/usr/local/bin/tickets-demo"]

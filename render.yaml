@@ -1,0 +1,12 @@
+services:
+  - type: web
+    runtime: docker
+    plan: free
+    name: tickets-api-demo
+    dockerfilePath: ./deploy/demo/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DEMO_MODE
+        value: "1"

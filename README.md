@@ -2,7 +2,7 @@
 
 API de mesa de ayuda: los clientes abren tickets, el equipo de soporte los toma, comenta y los va cerrando.
 
-**Demo:** https://huggingface.co/spaces/Gallebot/tickets-api-demo (Swagger, datos ficticios que se reinician cada 6 horas).
+**Demo:** https://tickets-api-demo.onrender.com (Swagger, datos ficticios que se reinician cada 6 horas; si estaba dormida, la primera carga tarda cerca de un minuto).
 
 Node 22 · TypeScript · Fastify · PostgreSQL · Drizzle · Zod · JWT · Vitest · Docker
 

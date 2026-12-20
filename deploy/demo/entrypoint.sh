@@ -27,7 +27,8 @@ trap 'exit 130' INT
 
 mkdir -m 700 "$DEMO_DATABASE_SOCKET"
 initdb -D "$pgdata" -U node --auth-local=peer --auth-host=reject --encoding=UTF8 --no-locale
-pg_ctl -D "$pgdata" -o "-h '' -k '$DEMO_DATABASE_SOCKET' -p 5432" -w start
+pg_ctl -D "$pgdata" -w start -o "-h '' -k '$DEMO_DATABASE_SOCKET' -p 5432 \
+  -c shared_buffers=16MB -c max_connections=12 -c work_mem=1MB -c maintenance_work_mem=16MB"
 createdb -h "$DEMO_DATABASE_SOCKET" -p 5432 -U node tickets_demo
 
 node dist/server.js &

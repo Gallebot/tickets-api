@@ -65,6 +65,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
   url.searchParams.set('host', demo.DEMO_DATABASE_SOCKET);
   const config = parseEnv(envSchema, {
     ...env,
+    PORT: env.PORT ?? '7860',
     DATABASE_URL: url.toString(),
     JWT_SECRET: env.JWT_SECRET ?? randomBytes(32).toString('hex'),
   });

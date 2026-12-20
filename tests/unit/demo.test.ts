@@ -32,8 +32,14 @@ describe('demo environment', () => {
     expect(() => readConfig({ DEMO_MODE: '1', DATABASE_URL: testConfig().DATABASE_URL })).toThrow('DEMO_DATABASE_SOCKET');
   });
 
+  it('uses port 7860 by default and accepts a port override in demo mode', () => {
+    expect(readConfig(demoEnv).PORT).toBe(7860);
+    expect(readConfig({ ...demoEnv, PORT: '10000' }).PORT).toBe(10000);
+  });
+
   it('retains the normal configuration when demo mode is off', () => {
     expect(testConfig().demo).toBeNull();
+    expect(readConfig({ DATABASE_URL: testConfig().DATABASE_URL, JWT_SECRET: testConfig().JWT_SECRET }).PORT).toBe(3000);
     expect(() => readConfig({ DATABASE_URL: testConfig().DATABASE_URL })).toThrow('JWT_SECRET');
   });
 });
@@ -44,16 +50,19 @@ describe('demo HTTP', () => {
   beforeEach(() => { app = buildApp(config); });
   afterEach(async () => app.close());
 
-  it('redirects to Swagger, publishes the demo notice and allows the Space iframe', async () => {
+  it('redirects to Swagger, publishes the demo notice and blocks framing', async () => {
     const redirect = await app.inject({ url: '/' });
     expect(redirect.statusCode).toBe(302);
     expect(redirect.headers.location).toBe('/docs');
 
     const ui = await app.inject({ url: '/docs' });
     expect(ui.statusCode).toBe(200);
-    expect(ui.headers['content-security-policy']).toContain("frame-ancestors 'self' https://huggingface.co");
-    expect(ui.headers['x-frame-options']).toBeUndefined();
-    expect((await app.inject({ url: '/docs/static/swagger-initializer.js' })).statusCode).toBe(200);
+    const initializer = await app.inject({ url: '/docs/static/swagger-initializer.js' });
+    expect(initializer.statusCode).toBe(200);
+    for (const response of [redirect, ui, initializer]) {
+      expect(response.headers['content-security-policy']).toMatch(/(?:^|;)\s*frame-ancestors 'none'(?:;|$)/);
+      expect(response.headers['x-frame-options']).toBe('DENY');
+    }
 
     const spec = (await app.inject({ url: '/docs/json' })).json();
     expect(spec.info.description).toContain('Demo con datos ficticios; se reinicia periódicamente');

@@ -62,7 +62,10 @@ export function buildApp(config: Config, pool = createPool(config.DATABASE_URL))
     return reply.code(500).send({ error: { code: 'INTERNAL_ERROR', message: 'Unexpected server error' } });
   });
 
-  app.register(helmet, config.demo ? { xFrameOptions: false } : {});
+  app.register(helmet, {
+    contentSecurityPolicy: { directives: { frameAncestors: ["'none'"] } },
+    xFrameOptions: { action: 'deny' },
+  });
   app.register(cors, {
     origin: config.CORS_ORIGINS.length ? config.CORS_ORIGINS : false,
     methods: ['GET', 'HEAD', 'POST', 'PATCH', 'DELETE'],
@@ -94,7 +97,7 @@ export function buildApp(config: Config, pool = createPool(config.DATABASE_URL))
       'style-src': "'self' 'unsafe-inline'",
       'img-src': "'self' data:",
       'object-src': "'none'",
-      'frame-ancestors': config.demo ? "'self' https://huggingface.co" : "'none'",
+      'frame-ancestors': "'none'",
     },
   });
 
